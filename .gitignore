@@ -9,3 +9,4 @@ node_modules
 cloudflare-env.d.ts
 *.tsbuildinfo
 .env.example
+.agent
