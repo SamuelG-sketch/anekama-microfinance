@@ -10,3 +10,5 @@ cloudflare-env.d.ts
 *.tsbuildinfo
 .env.example
 .agent
+env.example
+agent
