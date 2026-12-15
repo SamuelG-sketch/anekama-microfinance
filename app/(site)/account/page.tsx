@@ -45,7 +45,7 @@ export default async function AccountPage() {
                 </form>
               </div>
             </div>
-            <ApplicationsTable rows={rows} />
+            <ApplicationsTable rows={rows} canDelete />
           </div>
         </section>
       </main>

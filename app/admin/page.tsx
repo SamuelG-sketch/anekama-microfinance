@@ -2,17 +2,17 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { loanTypes, statuses } from "@/lib/data";
 import { formatUgx, statusLabel } from "@/lib/format";
-import type { LoanApplication, Profile } from "@/lib/types";
+import type { LoanApplication } from "@/lib/types";
 
 export default async function AdminOverviewPage() {
   const session = await requireRole(["admin"]);
-  const [{ data: applicationsData }, { data: profilesData }] = await Promise.all([
+  const [{ data: applicationsData }, { count: customerCount }, { count: staffCount }] = await Promise.all([
     session.supabase.from("loan_applications").select("*").order("created_at", { ascending: false }),
-    session.supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+    session.supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "customer"),
+    session.supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "staff"),
   ]);
 
   const applications = (applicationsData ?? []) as LoanApplication[];
-  const profiles = (profilesData ?? []) as Profile[];
 
   const statusCounts = Object.fromEntries(
     statuses.map((s) => [s.value, applications.filter((app) => app.status === s.value).length]),
@@ -22,8 +22,6 @@ export default async function AdminOverviewPage() {
     loanTypes.map((t) => [t.value, applications.filter((app) => app.loan_type === t.value).length]),
   );
 
-  const customerCount = profiles.filter((p) => p.role === "customer").length;
-  const staffCount = profiles.filter((p) => p.role === "staff").length;
   const pendingVolume = applications
     .filter((app) => app.status === "submitted" || app.status === "in_review")
     .reduce((sum, app) => sum + Number(app.amount), 0);
@@ -53,11 +51,11 @@ export default async function AdminOverviewPage() {
         </div>
         <div className="stat-card">
           <span>Customers</span>
-          <strong>{customerCount}</strong>
+          <strong>{(customerCount ?? 0).toLocaleString("en-UG")}</strong>
         </div>
         <div className="stat-card">
           <span>Staff</span>
-          <strong>{staffCount}</strong>
+          <strong>{(staffCount ?? 0).toLocaleString("en-UG")}</strong>
         </div>
         <div className="stat-card">
           <span>By loan type</span>

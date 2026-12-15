@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { signIn, signUp, submitApplication, updateApplicationStatus, updateUserRole } from "@/lib/actions";
+import { deleteApplication, deleteUser, signIn, signUp, submitApplication, updateApplicationStatus, updateUserRole } from "@/lib/actions";
 import { loanTypes, statuses } from "@/lib/data";
 import type { ApplicationStatus, Role } from "@/lib/types";
 
@@ -211,5 +211,65 @@ export function RoleForm({ id, role, disabled }: { id: string; role: Role; disab
       {saved ? <span style={{ color: "var(--green)", fontSize: "0.85rem", fontWeight: 600 }}>Saved</span> : null}
       {error ? <span className="form-error">{error}</span> : null}
     </form>
+  );
+}
+
+function ConfirmDeleteForm({
+  id,
+  label,
+  confirmText,
+  disabled,
+  action,
+}: {
+  id: string;
+  label: string;
+  confirmText: string;
+  disabled?: boolean;
+  action: (formData: FormData) => Promise<{ error?: string; ok?: boolean } | void>;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (disabled || !window.confirm(confirmText)) return;
+    setPending(true);
+    setError(null);
+    const result = await action(new FormData(event.currentTarget));
+    if (result?.error) setError(result.error);
+    setPending(false);
+  }
+
+  return (
+    <form className="inline-form" onSubmit={onSubmit}>
+      <input type="hidden" name="id" value={id} />
+      <button className="btn btn-danger" type="submit" disabled={disabled || pending}>
+        {pending ? "Deleting..." : label}
+      </button>
+      {error ? <span className="form-error">{error}</span> : null}
+    </form>
+  );
+}
+
+export function DeleteApplicationForm({ id }: { id: string }) {
+  return (
+    <ConfirmDeleteForm
+      id={id}
+      label="Delete"
+      confirmText="Delete this loan application? This action cannot be undone."
+      action={deleteApplication}
+    />
+  );
+}
+
+export function DeleteUserForm({ id, disabled }: { id: string; disabled?: boolean }) {
+  return (
+    <ConfirmDeleteForm
+      id={id}
+      label="Delete"
+      confirmText="Delete this account and all of its loan applications? This action cannot be undone."
+      disabled={disabled}
+      action={deleteUser}
+    />
   );
 }

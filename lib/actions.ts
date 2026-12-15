@@ -126,3 +126,46 @@ export async function updateUserRole(formData: FormData) {
   revalidatePath("/admin");
   return { ok: true };
 }
+
+export async function deleteApplication(formData: FormData) {
+  if (!isSupabaseConfigured()) return { error: "Supabase is not configured yet." };
+  const id = String(formData.get("id") || "");
+  if (!id) return { error: "Missing application id." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { error } = await supabase.from("loan_applications").delete().eq("id", id);
+  if (error) return { error: error.message };
+
+  revalidatePath("/account");
+  revalidatePath("/staff");
+  revalidatePath("/admin");
+  revalidatePath("/admin/applications");
+  return { ok: true };
+}
+
+export async function deleteUser(formData: FormData) {
+  if (!isSupabaseConfigured()) return { error: "Supabase is not configured yet." };
+  const id = String(formData.get("id") || "");
+  if (!id) return { error: "Missing user id." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  if (id === user.id) return { error: "You cannot delete your own account." };
+
+  const { error } = await supabase.rpc("admin_delete_user", { target_user_id: id });
+  if (error) return { error: error.message };
+
+  revalidatePath("/admin/users");
+  revalidatePath("/admin/applications");
+  revalidatePath("/admin");
+  revalidatePath("/staff");
+  return { ok: true };
+}

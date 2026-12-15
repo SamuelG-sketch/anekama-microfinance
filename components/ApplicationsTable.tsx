@@ -1,13 +1,15 @@
-import { StatusForm } from "@/components/Forms";
+import { DeleteApplicationForm, StatusForm } from "@/components/Forms";
 import { formatUgx, statusLabel } from "@/lib/format";
 import type { LoanApplication } from "@/lib/types";
 
 export function ApplicationsTable({
   rows,
   canUpdate = false,
+  canDelete = false,
 }: {
   rows: LoanApplication[];
   canUpdate?: boolean;
+  canDelete?: boolean;
 }) {
   if (rows.length === 0) return <p className="lede">No applications yet.</p>;
 
@@ -22,6 +24,7 @@ export function ApplicationsTable({
             <th>Term</th>
             <th>Purpose</th>
             <th>Status</th>
+            {canDelete ? <th>Actions</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -39,6 +42,11 @@ export function ApplicationsTable({
               <td>
                 {canUpdate ? <StatusForm id={row.id} status={row.status} /> : <span className={`status ${row.status}`}>{statusLabel(row.status)}</span>}
               </td>
+              {canDelete ? (
+                <td>
+                  <DeleteApplicationForm id={row.id} />
+                </td>
+              ) : null}
             </tr>
           ))}
         </tbody>

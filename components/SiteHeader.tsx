@@ -34,7 +34,23 @@ export function SiteHeader({ role }: { role?: Role | null }) {
 
   useEffect(() => {
     setOpen(false);
+    setServicesOpen(false);
+    setCompanyOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   function close() {
     setOpen(false);
@@ -45,17 +61,20 @@ export function SiteHeader({ role }: { role?: Role | null }) {
   return (
     <nav id="navbar" className={solid || scrolled ? "solid" : undefined} aria-label="Main">
       <div className="nav-container">
-        <Link href="/" className="logo">
+        <Link href="/" className="logo" onClick={close}>
           Anekama <span>Microfinance</span>
         </Link>
         <button
+          type="button"
           className="mobile-menu-btn"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="navLinks"
           onClick={() => setOpen((value) => !value)}
         >
-          {open ? <X /> : <Menu />}
+          {open ? <X size={24} /> : <Menu size={24} />}
         </button>
+        {open ? <div className="nav-backdrop" aria-hidden="true" onClick={close} /> : null}
         <ul className={open ? "nav-links open" : "nav-links"} id="navLinks">
           <li>
             <NavLink href="/" onClick={close}>Home</NavLink>
@@ -67,14 +86,15 @@ export function SiteHeader({ role }: { role?: Role | null }) {
             <a
               href="/services"
               aria-haspopup="true"
+              aria-expanded={servicesOpen}
               onClick={(event) => {
-                if (window.innerWidth <= 820) {
+                if (window.innerWidth <= 900) {
                   event.preventDefault();
                   setServicesOpen((value) => !value);
                 }
               }}
             >
-              Services <ChevronDown size={14} />
+              Services <ChevronDown size={14} style={{ transform: servicesOpen ? "rotate(180deg)" : undefined, transition: "transform 0.2s" }} />
             </a>
             <ul className="dropdown-menu">
               <li><Link href="/services" onClick={close}>All Services</Link></li>
@@ -87,14 +107,15 @@ export function SiteHeader({ role }: { role?: Role | null }) {
             <a
               href="/team"
               aria-haspopup="true"
+              aria-expanded={companyOpen}
               onClick={(event) => {
-                if (window.innerWidth <= 820) {
+                if (window.innerWidth <= 900) {
                   event.preventDefault();
                   setCompanyOpen((value) => !value);
                 }
               }}
             >
-              Company <ChevronDown size={14} />
+              Company <ChevronDown size={14} style={{ transform: companyOpen ? "rotate(180deg)" : undefined, transition: "transform 0.2s" }} />
             </a>
             <ul className="dropdown-menu">
               <li><Link href="/gallery" onClick={close}>Gallery</Link></li>

@@ -15,7 +15,7 @@ export default async function AdminApplicationsPage() {
     <>
       <h1 className="page-title" style={{ marginBottom: 4 }}>Loan Applications</h1>
       <p className="lede" style={{ marginBottom: 24 }}>Review all customer submissions and update application statuses.</p>
-      <ApplicationsTable rows={rows} canUpdate />
+      <ApplicationsTable rows={rows} canUpdate canDelete />
     </>
   );
 }
