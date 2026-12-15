@@ -6,6 +6,8 @@ import { PageHero } from "@/components/PageHero";
 import { getSession, homeFor } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Create account",
   robots: { index: false, follow: false },

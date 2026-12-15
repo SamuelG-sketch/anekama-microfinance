@@ -5,6 +5,8 @@ import { signOut } from "@/lib/actions";
 import { requireRole } from "@/lib/auth";
 import type { LoanApplication } from "@/lib/types";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Staff Review Queue",
   robots: { index: false, follow: false },

@@ -4,6 +4,8 @@ import { ApplyForm } from "@/components/Forms";
 import { PageHero } from "@/components/PageHero";
 import { requireRole } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Apply for a Loan",
   robots: { index: false, follow: false },
