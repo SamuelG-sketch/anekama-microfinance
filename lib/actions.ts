@@ -139,15 +139,24 @@ export async function createPost(
 
   const title = String(formData.get("title") || "").trim();
   const excerpt = String(formData.get("excerpt") || "").trim();
+  const content = String(formData.get("content") || "").trim();
+  const category = String(formData.get("category") || "").trim();
   const imageUrl = String(formData.get("image_url") || "").trim();
   const imageFile = formData.get("image_file");
   const alt = String(formData.get("alt") || "").trim();
   const publishedAt = String(formData.get("published_at") || "").trim();
 
-  if (!title || !excerpt || !alt || !publishedAt) {
+  if (!title || !excerpt || !content || !category || !alt || !publishedAt) {
     return { ok: false, error: "Complete every post field.", message: "" };
   }
-  if (title.length > 160 || excerpt.length > 4000 || imageUrl.length > 2048 || alt.length > 200) {
+  if (
+    title.length > 160
+    || excerpt.length > 500
+    || content.length > 50000
+    || category.length > 80
+    || imageUrl.length > 2048
+    || alt.length > 200
+  ) {
     return { ok: false, error: "One or more fields are too long.", message: "" };
   }
   const parsedDate = new Date(`${publishedAt}T00:00:00Z`);
@@ -194,6 +203,9 @@ export async function createPost(
   const { error } = await session.supabase.from("posts").insert({
     title,
     excerpt,
+    content,
+    category,
+    reading_time: Math.max(1, Math.ceil(content.split(/\s+/).length / 220)),
     image_url: finalImageUrl,
     alt,
     published_at: publishedAt,
@@ -222,6 +234,48 @@ export async function deleteApplication(formData: FormData) {
   revalidatePath("/staff");
   revalidatePath("/admin");
   revalidatePath("/admin/applications");
+  return { ok: true };
+}
+
+export async function deletePost(formData: FormData) {
+  if (!isSupabaseConfigured()) return { error: "Supabase is not configured yet." };
+  const id = String(formData.get("id") || "");
+  if (!id) return { error: "Missing post id." };
+
+  const session = await requireRole(["admin"]);
+  const { data: post, error: lookupError } = await session.supabase
+    .from("posts")
+    .select("image_url")
+    .eq("id", id)
+    .single();
+
+  if (lookupError) return { error: lookupError.message };
+
+  const { error } = await session.supabase.from("posts").delete().eq("id", id);
+  if (error) return { error: error.message };
+
+  let storageError = "";
+  if (post?.image_url && /^https?:\/\//i.test(post.image_url)) {
+    if (URL.canParse(post.image_url)) {
+      const url = new URL(post.image_url);
+      const marker = "/blog-images/";
+      const markerIndex = url.pathname.indexOf(marker);
+      if (markerIndex >= 0) {
+        const path = url.pathname.slice(markerIndex + marker.length);
+        const { error: removeError } = await session.supabase.storage
+          .from("blog-images")
+          .remove([path]);
+        if (removeError) storageError = removeError.message;
+      }
+    } else storageError = "The uploaded image URL could not be parsed.";
+  }
+
+  revalidatePath("/blog");
+  revalidatePath("/");
+  revalidatePath("/admin/posts");
+  if (storageError) {
+    return { error: `Post deleted, but the uploaded image could not be removed: ${storageError}` };
+  }
   return { ok: true };
 }
 

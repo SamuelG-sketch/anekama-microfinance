@@ -189,26 +189,53 @@ export const team = [
 
 export const posts = [
   {
+    slug: "earning-a-spotlight-on-namirembe-fm",
     date: "April 15, 2024",
     title: "Earning a spotlight on Namirembe FM",
     excerpt:
       "Anekama Microfinance continues to make waves in Uganda's financial sector, recently earning a spotlight on Namirembe FM. This feature is yet another testament to the institution's commitment to providing accessible and reliable financial solutions to individuals and businesses across the country.",
+    content:
+      "Anekama Microfinance recently had the opportunity to share our work and mission with listeners of Namirembe FM. The feature highlighted the practical financial support we provide to individuals and businesses throughout Uganda.\n\n" +
+      "During the conversation, we discussed how accessible loan products, responsive customer service, and clear repayment terms can help clients move forward with confidence. Our team also explained why understanding a client's goals is an important part of recommending the right solution.\n\n" +
+      "## What the feature covered\n\n" +
+      "- How microfinance can support personal and business goals\n- Why flexible repayment plans matter\n- The importance of transparent financial guidance\n\n" +
+      "We are grateful to Namirembe FM for creating space to discuss the impact of responsible financial services. The feature reinforces our commitment to helping clients make informed decisions and build sustainable financial futures.",
+    category: "Media Feature",
+    readingTime: 3,
     image: "/img/bb.jpg",
     alt: "Anekama on Namirembe FM",
   },
   {
+    slug: "anekama-manager-on-cbs-fm",
     date: "May 28, 2023",
     title: "Anekama Microfinance Manager on CBS FM",
     excerpt:
       "We are delighted to share that Katongole Arnold, the manager of Anekama Microfinance, was recently featured on CBS FM to discuss financial solutions and the impact of loans on personal and business growth. This radio session was packed with valuable insights tailored to our audience's needs.",
+    content:
+      "Katongole Arnold, Manager of Anekama Microfinance, recently appeared on CBS FM to discuss how responsible loans can support personal and business growth. The interview gave listeners a practical overview of how to think about borrowing before making a financial commitment.\n\n" +
+      "The conversation focused on matching a loan to a clear purpose, understanding repayment obligations, and choosing a schedule that fits expected cash flow. These principles help borrowers avoid unnecessary pressure while using credit to pursue a meaningful goal.\n\n" +
+      "## Practical borrowing guidance\n\n" +
+      "- Define the purpose of the loan before applying\n- Compare the repayment schedule with your expected income\n- Ask questions about fees, interest, and repayment dates\n- Keep a simple plan for tracking each payment\n\n" +
+      "Anekama Microfinance remains committed to making financial information easier to understand. Clear conversations before a loan is approved help clients use financing responsibly and with greater confidence.",
+    category: "Financial Guidance",
+    readingTime: 3,
     image: "/img/bg.jpg",
     alt: "Anekama Manager on CBS FM",
   },
   {
+    slug: "anekama-featured-on-ntv",
     date: "April 10, 2023",
     title: "Anekama Microfinance Featured on NTV!",
     excerpt:
       "We are thrilled to announce a significant milestone for Anekama Microfinance—our institution was recently featured on NTV, showcasing our journey, vision, and impact on financial services in Uganda.",
+    content:
+      "Anekama Microfinance was recently featured on NTV, giving us the opportunity to share our journey, vision, and work with a wider audience. The feature showed how local financial services can respond to the changing needs of customers across Uganda.\n\n" +
+      "The discussion highlighted the role of personalized support in microfinance. A strong lending relationship begins with listening carefully, understanding the customer's circumstances, and explaining the available options in clear language.\n\n" +
+      "## Our commitment to clients\n\n" +
+      "We continue to focus on accessible financial solutions, practical guidance, and transparent communication. Every customer has a different story, so our approach is designed to provide relevant support rather than a one-size-fits-all answer.\n\n" +
+      "We thank NTV for the opportunity to share our story and look forward to continuing to serve individuals and businesses with reliable, responsible financial solutions.",
+    category: "Company News",
+    readingTime: 3,
     image: "/img/bb2.jpg",
     alt: "Anekama on NTV",
   },

@@ -24,7 +24,17 @@ export function PostForm() {
       </div>
       <div className="form-group">
         <label htmlFor="post-excerpt">Excerpt</label>
-        <textarea id="post-excerpt" name="excerpt" required maxLength={4000} />
+        <textarea id="post-excerpt" name="excerpt" required maxLength={500} />
+        <small className="form-help">A short 2–3 line summary shown on the blog grid.</small>
+      </div>
+      <div className="form-group">
+        <label htmlFor="post-category">Category</label>
+        <input id="post-category" name="category" required maxLength={80} placeholder="Financial Guidance" />
+      </div>
+      <div className="form-group">
+        <label htmlFor="post-content">Full article</label>
+        <textarea id="post-content" name="content" required maxLength={50000} />
+        <small className="form-help">Use blank lines for paragraphs, “## ” for headings, and “- ” for bullet points.</small>
       </div>
       <div className="form-group">
         <label htmlFor="post-image-file">Upload an image from your device</label>

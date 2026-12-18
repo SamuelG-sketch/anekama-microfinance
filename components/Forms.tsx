@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { deleteApplication, deleteUser, signIn, signUp, submitApplication, updateApplicationStatus, updateUserRole } from "@/lib/actions";
+import { deleteApplication, deletePost, deleteUser, signIn, signUp, submitApplication, updateApplicationStatus, updateUserRole } from "@/lib/actions";
 import { loanTypes, statuses } from "@/lib/data";
 import type { ApplicationStatus, Role } from "@/lib/types";
 
@@ -258,6 +258,17 @@ export function DeleteApplicationForm({ id }: { id: string }) {
       label="Delete"
       confirmText="Delete this loan application? This action cannot be undone."
       action={deleteApplication}
+    />
+  );
+}
+
+export function DeletePostForm({ id }: { id: string }) {
+  return (
+    <ConfirmDeleteForm
+      id={id}
+      label="Delete post"
+      confirmText="Delete this blog post? This action cannot be undone."
+      action={deletePost}
     />
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { getPosts } from "@/lib/posts";
 
@@ -28,9 +29,16 @@ export default async function BlogPage() {
                     <img src={post.image} alt={post.alt} />
                   </div>
                   <div className="blog-content">
+                    <div className="blog-meta">
+                      <span className="blog-category">{post.category}</span>
+                      <span>{post.readingTime} min read</span>
+                    </div>
                     <p className="blog-date">{post.date}</p>
                     <h3 className="blog-title">{post.title}</h3>
                     <p className="blog-excerpt">{post.excerpt}</p>
+                    <Link href={`/blog/${post.slug}`} className="blog-read-link">
+                      Read Full Article <ArrowRight size={16} />
+                    </Link>
                   </div>
                 </article>
               ))}

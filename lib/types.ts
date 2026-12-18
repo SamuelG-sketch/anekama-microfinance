@@ -29,9 +29,13 @@ export type LoanApplication = {
 
 export type BlogPost = {
   id?: string;
+  slug: string;
   date: string;
   title: string;
   excerpt: string;
+  content: string;
+  category: string;
+  readingTime: number;
   image: string;
   alt: string;
 };
@@ -40,6 +44,9 @@ export type BlogPostRecord = {
   id: string;
   title: string;
   excerpt: string;
+  content: string;
+  category: string;
+  reading_time: number;
   image_url: string;
   alt: string;
   published_at: string;
