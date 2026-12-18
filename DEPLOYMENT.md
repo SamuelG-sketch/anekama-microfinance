@@ -13,7 +13,7 @@ This project runs on **Next.js (App Router)**, **Supabase** (Auth + Postgres + R
    NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
    ```
-   > **Security note:** Never add a Supabase service-role key to the app or Worker environment. All access control is enforced by Postgres Row Level Security (`supabase/migrations/20251215000000_init.sql`).
+   > **Security note:** Use the anon key or the new publishable key (`sb_publishable_...`). Never put a service-role or secret key (`sb_secret_...`) in the app, `.env`, or Worker environment. `NEXT_PUBLIC_*` values are sent to the browser. All access control is enforced by Postgres Row Level Security (`supabase/migrations/20251215000000_init.sql`).
 3. Start the dev server:
    ```bash
    npm run dev
