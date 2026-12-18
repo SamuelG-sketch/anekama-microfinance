@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
-import { posts } from "@/lib/data";
+import { getPosts } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await getPosts();
   return (
     <>
       <PageHero title="Our Blog" text="Financial insights and company news" image="/img/at.jpg" />
@@ -22,7 +23,7 @@ export default function BlogPage() {
             </div>
             <div className="blog-grid full">
               {posts.map((post) => (
-                <article className="blog-card" key={post.title}>
+                <article className="blog-card" key={post.id ?? post.title}>
                   <div className="blog-image">
                     <img src={post.image} alt={post.alt} />
                   </div>

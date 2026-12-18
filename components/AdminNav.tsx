@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FileText, Globe, LayoutDashboard, LogOut, Menu, Users, X } from "lucide-react";
+import { FileText, Globe, LayoutDashboard, LogOut, Menu, Newspaper, Users, X } from "lucide-react";
 import { signOut } from "@/lib/actions";
 
 const navItems = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/applications", label: "Applications", icon: FileText },
+  { href: "/admin/posts", label: "Blog posts", icon: Newspaper },
   { href: "/admin/users", label: "Users & roles", icon: Users },
   { href: "/", label: "Public site", icon: Globe },
 ];

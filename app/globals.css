@@ -203,11 +203,12 @@ h1, h2, h3 { font-family: var(--head); line-height: 1.12; letter-spacing: -0.02e
 
 .facts { position: relative; z-index: 5; margin-top: -62px; }
 .facts-grid { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
-.fact { display: flex; gap: 16px; align-items: center; padding: 26px 28px; }
+.fact { display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; padding: 26px 28px; }
 .fact + .fact { border-left: 1px solid var(--line); }
-.fact-icon { flex: none; width: 50px; height: 50px; border-radius: 14px; background: var(--green); color: var(--gold); display: grid; place-items: center; }
+.fact-icon { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--gold); color: var(--green); display: grid; place-items: center; box-shadow: 0 8px 22px rgba(242, 169, 0, 0.32); }
+.fact-icon svg { width: 28px; height: 28px; stroke-width: 2.5; }
 .fact strong { display: block; font-family: var(--head); font-size: 1.15rem; color: var(--green); }
-.fact span { color: var(--muted); font-size: 0.93rem; line-height: 1.4; display: block; }
+.fact > div > span { color: var(--muted); font-size: 0.93rem; line-height: 1.4; display: block; }
 
 .about-content { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(28px, 6vw, 72px); align-items: center; }
 .about-text h3 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); color: var(--green); margin: 18px 0 12px; }
@@ -252,13 +253,17 @@ h1, h2, h3 { font-family: var(--head); line-height: 1.12; letter-spacing: -0.02e
 .testimonial-controls button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--green); background: transparent; color: var(--green); cursor: pointer; display: grid; place-items: center; }
 
 .blog-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-.blog-grid.full { grid-template-columns: 1fr; }
+.blog-grid.full { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
 .blog-card { display: grid; grid-template-columns: 42% 1fr; background: var(--card); border-radius: var(--r); overflow: hidden; box-shadow: 0 6px 20px -12px rgba(13, 59, 46, 0.3); }
+.blog-grid.full .blog-card { grid-template-columns: 1fr; }
 .blog-image img { width: 100%; height: 100%; min-height: 210px; object-fit: cover; }
+.blog-grid.full .blog-image img { min-height: 0; height: 150px; }
 .blog-content { padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+.blog-grid.full .blog-content { padding: 16px; }
 .blog-date { font-size: 0.85rem; color: var(--muted); }
 .blog-title { font-size: 1.2rem; color: var(--green); }
 .blog-excerpt { font-size: 0.95rem; color: var(--muted); }
+.blog-grid.full .blog-excerpt { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 
 .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .team-member { background: #fff; border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); }
@@ -300,6 +305,7 @@ h1, h2, h3 { font-family: var(--head); line-height: 1.12; letter-spacing: -0.02e
   color: var(--ink);
 }
 .form-group textarea { min-height: 140px; resize: vertical; }
+.form-help { color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
 .form-error { color: #9b2c2c; background: #fdecec; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
 .form-success { color: var(--green); background: #e7f6ee; border-radius: 12px; padding: 16px; }
 .newsletter { display: flex; gap: 8px; margin-top: 12px; }
@@ -449,10 +455,23 @@ th { font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; colo
 .stat-card span { color: var(--muted); font-size: 0.88rem; }
 .stat-card strong { display: block; margin-top: 6px; color: var(--green); font-family: var(--head); font-size: 1.45rem; }
 .notice { background: #fff4d6; color: #5c4300; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
+.post-manager-grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.post-manager-grid > .form-card { position: sticky; top: 24px; }
+.post-list-panel { background: #fff; border-radius: var(--r); box-shadow: var(--shadow); padding: 24px; min-width: 0; }
+.post-list-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.post-list-head h2 { color: var(--green); font-size: 1.35rem; }
+.post-list-head span { color: var(--muted); font-size: 0.9rem; }
+.post-admin-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.post-admin-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; }
+.post-admin-card img { width: 96px; height: 96px; border-radius: 10px; object-fit: cover; }
+.post-admin-card h3 { color: var(--green); font-size: 1.05rem; margin: 4px 0 6px; }
+.post-admin-card p:last-child { color: var(--muted); font-size: 0.88rem; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 
 @media (max-width: 960px) {
   .services-grid, .team-grid, .gallery-grid, .features-grid { grid-template-columns: 1fr 1fr; }
   .blog-grid { grid-template-columns: 1fr; }
+  .blog-grid.full { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .post-manager-grid { grid-template-columns: 1fr; }
   .footer-container, .contact-grid, .calc-grid, .map-grid, .stat-grid { grid-template-columns: 1fr 1fr; }
   .about-content { grid-template-columns: 1fr; }
   .admin-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
@@ -566,6 +585,7 @@ th { font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; colo
 }
 @media (max-width: 600px) {
   .services-grid, .team-grid, .gallery-grid, .features-grid, .footer-container, .contact-grid, .calc-grid, .map-grid, .stat-grid, .blog-card { grid-template-columns: 1fr; }
+  .blog-grid.full { grid-template-columns: 1fr; }
   .blog-image img { min-height: 0; aspect-ratio: 16 / 9; }
   .testimonial.active { grid-template-columns: 1fr; }
   .cta-row .btn, .cta-band .btn, .newsletter { width: 100%; }

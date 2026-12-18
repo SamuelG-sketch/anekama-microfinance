@@ -26,3 +26,22 @@ export type LoanApplication = {
   created_at: string;
   updated_at: string;
 };
+
+export type BlogPost = {
+  id?: string;
+  date: string;
+  title: string;
+  excerpt: string;
+  image: string;
+  alt: string;
+};
+
+export type BlogPostRecord = {
+  id: string;
+  title: string;
+  excerpt: string;
+  image_url: string;
+  alt: string;
+  published_at: string;
+  created_at: string;
+};

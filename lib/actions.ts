@@ -1,9 +1,11 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { createClient } from "@/lib/supabase/server";
+import { requireRole } from "@/lib/auth";
 import { homeFor } from "@/lib/roles";
 import type { ApplicationStatus, LoanType, Role } from "@/lib/types";
 
@@ -103,8 +105,8 @@ export async function updateApplicationStatus(formData: FormData) {
   const status = String(formData.get("status") || "") as ApplicationStatus;
   if (!id || !statuses.has(status)) return { error: "Choose a valid status." };
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("loan_applications").update({ status }).eq("id", id);
+  const session = await requireRole(["staff", "admin"]);
+  const { error } = await session.supabase.from("loan_applications").update({ status }).eq("id", id);
   if (error) return { error: error.message };
   revalidatePath("/staff");
   revalidatePath("/admin");
@@ -127,18 +129,93 @@ export async function updateUserRole(formData: FormData) {
   return { ok: true };
 }
 
+export async function createPost(
+  _previousState: { ok: boolean; error: string; message: string },
+  formData: FormData,
+) {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase is not configured yet.", message: "" };
+  }
+
+  const title = String(formData.get("title") || "").trim();
+  const excerpt = String(formData.get("excerpt") || "").trim();
+  const imageUrl = String(formData.get("image_url") || "").trim();
+  const imageFile = formData.get("image_file");
+  const alt = String(formData.get("alt") || "").trim();
+  const publishedAt = String(formData.get("published_at") || "").trim();
+
+  if (!title || !excerpt || !alt || !publishedAt) {
+    return { ok: false, error: "Complete every post field.", message: "" };
+  }
+  if (title.length > 160 || excerpt.length > 4000 || imageUrl.length > 2048 || alt.length > 200) {
+    return { ok: false, error: "One or more fields are too long.", message: "" };
+  }
+  const parsedDate = new Date(`${publishedAt}T00:00:00Z`);
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)
+    || Number.isNaN(parsedDate.valueOf())
+    || parsedDate.toISOString().slice(0, 10) !== publishedAt
+  ) {
+    return { ok: false, error: "Choose a valid publication date.", message: "" };
+  }
+
+  const session = await requireRole(["admin"]);
+  let finalImageUrl = imageUrl;
+
+  if (imageFile instanceof File && imageFile.size > 0) {
+    if (!imageFile.type.startsWith("image/")) {
+      return { ok: false, error: "Choose a valid image file.", message: "" };
+    }
+    if (imageFile.size > 5 * 1024 * 1024) {
+      return { ok: false, error: "The image must be 5 MB or smaller.", message: "" };
+    }
+
+    const extension = imageFile.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = `blog/${session.user.id}/${randomUUID()}.${extension}`;
+    const { error: uploadError } = await session.supabase.storage
+      .from("blog-images")
+      .upload(path, imageFile, {
+        cacheControl: "3600",
+        contentType: imageFile.type,
+        upsert: false,
+      });
+
+    if (uploadError) {
+      return { ok: false, error: `Image upload failed: ${uploadError.message}`, message: "" };
+    }
+
+    finalImageUrl = session.supabase.storage.from("blog-images").getPublicUrl(path).data.publicUrl;
+  } else if (!imageUrl) {
+    return { ok: false, error: "Upload an image or enter an image URL.", message: "" };
+  } else if (!imageUrl.startsWith("/") && !/^https?:\/\//i.test(imageUrl)) {
+    return { ok: false, error: "Use a site path or an http(s) image URL.", message: "" };
+  }
+
+  const { error } = await session.supabase.from("posts").insert({
+    title,
+    excerpt,
+    image_url: finalImageUrl,
+    alt,
+    published_at: publishedAt,
+    created_by: session.user.id,
+  });
+
+  if (error) return { ok: false, error: error.message, message: "" };
+
+  revalidatePath("/blog");
+  revalidatePath("/");
+  revalidatePath("/admin/posts");
+  return { ok: true, error: "", message: "Post added successfully." };
+}
+
 export async function deleteApplication(formData: FormData) {
   if (!isSupabaseConfigured()) return { error: "Supabase is not configured yet." };
   const id = String(formData.get("id") || "");
   if (!id) return { error: "Missing application id." };
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const session = await requireRole(["customer", "admin"]);
 
-  const { error } = await supabase.from("loan_applications").delete().eq("id", id);
+  const { error } = await session.supabase.from("loan_applications").delete().eq("id", id);
   if (error) return { error: error.message };
 
   revalidatePath("/account");
